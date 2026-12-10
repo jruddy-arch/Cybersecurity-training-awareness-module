@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cybersecurity Awareness: Recognizing and Preventing Online Threats</title>
+<meta name="claude:search" content="An interactive cybersecurity awareness training module for college students. It walks through phishing, ransomware, passwords and device security, and reporting incidents, with a hands-on activity in each section and a five-question post-assessment quiz. Similar to a security awareness e-learning course.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f4;--surface:#fff;--ink:#17211d;--muted:#5a6660;--line:#d9ded8;--accent:#1d5c4a;--accent-ink:#fff;--ok:#1b7a43;--okbg:#e3f3e8;--bad:#a63a2b;--badbg:#f8e5e1;--warn:#fff6dc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--surface:#1b2420;--ink:#e8eee9;--muted:#9aa8a0;--line:#2f3b35;--accent:#6fcfa8;--accent-ink:#0d1a14;--ok:#7fd6a0;--okbg:#17301f;--bad:#f0907f;--badbg:#3a1f1a;--warn:#33301c}}
+:root[data-theme="dark"]{--bg:#121815;--surface:#1b2420;--ink:#e8eee9;--muted:#9aa8a0;--line:#2f3b35;--accent:#6fcfa8;--accent-ink:#0d1a14;--ok:#7fd6a0;--okbg:#17301f;--bad:#f0907f;--badbg:#3a1f1a;--warn:#33301c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style",serif}
+h1,h2,h3,button,.tag,nav{font-family:"Trebuchet MS","Segoe UI",Helvetica,Arial,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.bar{display:flex;align-items:center;gap:12px;padding:12px 0;font:14px "Trebuchet MS",Helvetica,Arial,sans-serif;color:var(--muted)}
+.track{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--accent);width:0;transition:width .3s}
+main{padding:28px 0 40px}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0 .4em}
+h2{font-size:1.5rem;margin:1.4em 0 .4em}
+h3{font-size:1.1rem;margin:1.2em 0 .4em}
+.tag{display:inline-block;font-size:.85rem;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 12px}
+.msg{border-left:4px solid var(--accent);background:var(--surface);padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.card p{margin:.2em 0 .8em}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts.col{flex-direction:column}
+button{font-size:1rem;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;text-align:left}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:bold}
+button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ink)}
+button.bad{background:var(--badbg);border-color:var(--bad);color:var(--ink)}
+button:disabled{cursor:default;opacity:.95}
+.why{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--warn);font-size:.95rem}
+.fake{background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem;margin-bottom:10px}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+label.chk input{margin-top:6px;width:18px;height:18px;accent-color:var(--accent)}
+nav{display:flex;justify-content:space-between;gap:12px;margin-top:32px}
+.score{font-size:2.2rem;font-weight:bold;color:var(--accent);font-family:"Trebuchet MS",sans-serif}
+ul{padding-left:1.2em}
+.status{font:14px "Trebuchet MS",sans-serif;color:var(--muted);margin-top:6px}
+.key td,.key th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="bar"><span id="where">Start</span><div class="track"><div class="fill" id="fill"></div></div></div></div></header>
+<main class="wrap" id="main"></main>
+<script>
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(t){return t};
+var steps=[];
+var cur=0;
+var quizScore=0;
+
+/* Single-choice engine: items = [{q, ctx, o:[...], a:index, why}] */
+function mc(items,mount,onDone,labelA){
+  var done=0,right=0;
+  mount.innerHTML="";
+  items.forEach(function(it,i){
+    var c=document.createElement("div");c.className="card";
+    c.innerHTML=(it.ctx?'<div class="fake">'+it.ctx+'</div>':'')+'<p><strong>'+it.q+'</strong></p><div class="opts'+(it.col?' col':'')+'"></div><div class="why" hidden></div>';
+    var box=$(".opts",c),why=$(".why",c);
+    it.o.forEach(function(t,j){
+      var b=document.createElement("button");b.textContent=t;
+      b.onclick=function(){
+        var btns=box.querySelectorAll("button");
+        btns.forEach(function(x){x.disabled=true});
+        var good=j===it.a;
+        b.classList.add(good?"ok":"bad");
+        if(!good)btns[it.a].classList.add("ok");
+        if(it.why){why.hidden=false;why.textContent=(good?"Correct. ":"Not quite. ")+it.why}
+        done++;if(good)right++;
+        if(onDone)onDone(done,right,items.length);
+      };
+      box.appendChild(b);
+    });
+    mount.appendChild(c);
+  });
+}
+
+function status(el,txt){el.textContent=txt}
+
+/* ---------- Content ---------- */
+steps.push({title:"Start",render:function(m){
+m.innerHTML='<span class="tag">Interactive training module</span><h1>Cybersecurity Awareness: Recognizing and Preventing Online Threats</h1>'+
+'<p><strong>Target audience:</strong> College students</p>'+
+'<p>A large part of student life happens through technology. Students use it every day for schoolwork, communication, and social media, and they use email constantly, which is one of the most common ways threats like phishing happen. Learning about these threats helps you protect your personal information and stay safe online.</p>'+
+'<h2>Module topic and purpose</h2>'+
+'<p>This module covers common cybersecurity threats college students might experience: phishing, social engineering, deepfakes, weak passwords, and sharing personal information online. You will also learn how to protect your accounts and recognize suspicious activity.</p>'+
+'<div class="msg"><strong>Goal:</strong> develop safer online habits and become more aware of online threats. When you finish, you should be able to:<ul><li>Recognize phishing attempts</li><li>Protect your personal information</li><li>Build stronger online habits</li><li>Work out how to respond to a potential cyber threat</li></ul></div>'+
+'<h2>Module outline</h2><div class="scroll"><table class="key" style="width:100%;border-collapse:collapse"><tr><th>Section</th><th>Time</th></tr>'+
+'<tr><td>1. Recognizing the Threats (Phishing and Social Engineering)</td><td>15 min</td></tr>'+
+'<tr><td>2. Understanding Ransomware</td><td>15 min</td></tr>'+
+'<tr><td>3. Everyday Protection (Passwords and Device Security)</td><td>15 min</td></tr>'+
+'<tr><td>4. Responding to Threats (Reporting and Support)</td><td>15 min</td></tr>'+
+'<tr><td>Post-assessment quiz</td><td>5 questions</td></tr></table></div>'+
+'<h2>Human and behavioral focus</h2><ul>'+
+'<li>Realistic examples and situations that could affect you in your everyday life.</li>'+
+'<li>Think about your online choices before clicking links or responding to suspicious messages that try to cause panic.</li>'+
+'<li>Build better habits: stay aware of threats, use stronger passwords, enable MFA, and always verify where messages, emails, and other communication come from.</li>'+
+'<li>Reporting mistakes and suspicious activity is beneficial and will not get you in trouble.</li></ul>';
+}});
+
+steps.push({title:"Section 1 of 4",render:function(m){
+m.innerHTML='<span class="tag">Section 1 · 15 minutes</span><h1>Recognizing the Threats (Phishing and Social Engineering)</h1>'+
+'<p><strong>Topic:</strong> Common cybersecurity threats, including phishing emails, suspicious links, and social engineering.</p>'+
+'<div class="msg"><strong>Main message:</strong> Cybercriminals trick people into sharing information, most commonly through fake emails, messages, and phone calls. Learning to identify these signs helps prevent more attacks.</div>'+
+'<h2>Activity: Spot the Phishing Attempt</h2><p>Read each message and decide whether it is phishing or legitimate.</p><div id="a"></div><div class="status" id="s"></div>';
+mc([
+{ctx:'<strong>From:</strong> it-helpdesk@campus-support-team.net<br><strong>Subject:</strong> URGENT: Account deletion<br>Your student account will be deleted in 1 hour. Click here to verify your password now.',q:'Phishing or legitimate?',o:["Phishing","Legitimate"],a:0,why:"Urgency, a threat, an unfamiliar sender domain, and a request for your password are classic warning signs."},
+{ctx:'<strong>From:</strong> Prof. Alvarez (your course email)<br><strong>Subject:</strong> Lecture 8 slides<br>The slides are posted on the course site. See you Tuesday.',q:'Phishing or legitimate?',o:["Phishing","Legitimate"],a:1,why:"It comes from someone you expect, asks for nothing sensitive, and points to a site you already use."},
+{ctx:'<strong>Text message:</strong> Financial Aid Office: You have been selected for a $2,000 refund. Reply with your SSN and bank login to claim it.',q:'Phishing or legitimate?',o:["Phishing","Legitimate"],a:0,why:"Real offices do not ask for your SSN or bank login by text. This is social engineering."},
+{ctx:'<strong>From:</strong> Campus Library<br><strong>Subject:</strong> Book due Friday<br>Your book is due Friday. You can renew it from your library account.',q:'Phishing or legitimate?',o:["Phishing","Legitimate"],a:1,why:"It is expected, has no link demanding action, and tells you to use your normal library account."}
+],$("#a"),function(d,r,n){status($("#s"),d+" of "+n+" answered, "+r+" correct")});
+}});
+
+steps.push({title:"Section 2 of 4",render:function(m){
+m.innerHTML='<span class="tag">Section 2 · 15 minutes</span><h1>Understanding Ransomware</h1>'+
+'<p><strong>Topic:</strong> Ransomware attacks and the risks of losing access to important information and files.</p>'+
+'<div class="msg"><strong>Main message:</strong> Ransomware can lock your files and keep you from reaching your personal information and accounts. Visiting suspicious websites and downloading unsafe files can put your device at risk.</div>'+
+'<h2>Activity: “Locked Out”</h2>'+
+'<div class="card"><p>An office department’s computer is locked by ransomware. A message on screen demands payment to unlock the files. Think about how this affects the office, then select every step you would take.</p><div id="r"></div><button class="primary" id="chk">Check my answers</button><div class="why" id="rw" hidden></div></div>';
+var opts=[["Disconnect the computer from the network",1,"Stops the ransomware from spreading to other machines."],["Tell IT or your supervisor immediately",1,"Fast reporting is crucial for damage control."],["Pay the ransom right away",0,"Payment does not guarantee you get files back and it encourages more attacks."],["Restart and keep working as normal",0,"Ignoring it lets the problem grow and can make recovery harder."],["Wait for IT to guide recovery, such as restoring from backups",1,"IT can restore clean copies without paying criminals."],["Email the ransom note to all coworkers",0,"Sharing it spreads panic and could spread the files you are trying to protect."]];
+var box=$("#r");
+opts.forEach(function(o,i){var l=document.createElement("label");l.className="chk";l.innerHTML='<input type="checkbox" data-i="'+i+'"><span>'+o[0]+'</span>';box.appendChild(l)});
+$("#chk").onclick=function(){
+var ok=0,tot=0,lines=[];
+opts.forEach(function(o,i){var c=box.querySelector('[data-i="'+i+'"]').checked;if(o[1])tot++;if(o[1]&&c)ok++;
+if(c!==!!o[1])lines.push(o[0]+": "+o[2]);
+box.querySelectorAll("label")[i].style.color=(c===!!o[1])?"var(--ok)":"var(--bad)"});
+var w=$("#rw");w.hidden=false;
+w.innerHTML=lines.length?"<strong>Review these:</strong><ul><li>"+lines.join("</li><li>")+"</li></ul>":"<strong>Well done.</strong> You contained it, reported it, and left recovery to IT.";
+};
+}});
+
+steps.push({title:"Section 3 of 4",render:function(m){
+m.innerHTML='<span class="tag">Section 3 · 15 minutes</span><h1>Everyday Protection (Passwords and Device Security)</h1>'+
+'<p><strong>Topic:</strong> Creating strong passwords, using multi-factor authentication, and protecting all devices.</p>'+
+'<div class="msg"><strong>Main message:</strong> Small everyday habits make a major difference. Use strong passwords and secure your devices.</div>'+
+'<h2>Activity: Security Checklist</h2><h3>Part 1: Weak or strong?</h3><div id="p"></div><div class="status" id="s"></div>'+
+'<h3>Part 2: Protect your computers and data terminals</h3><div class="card"><p>Tick the habits you already practice. Discuss the rest with your group.</p>'+
+'<label class="chk"><input type="checkbox"><span>I use a unique password for every account</span></label>'+
+'<label class="chk"><input type="checkbox"><span>I have multi-factor authentication (MFA) turned on</span></label>'+
+'<label class="chk"><input type="checkbox"><span>I lock my screen when I step away</span></label>'+
+'<label class="chk"><input type="checkbox"><span>I install software and security updates promptly</span></label>'+
+'<label class="chk"><input type="checkbox"><span>I log out of shared computers and data terminals</span></label>'+
+'<label class="chk"><input type="checkbox"><span>I only download files from sources I trust</span></label></div>';
+var pw=[["password123","Weak. Common, predictable passwords are guessed first.",0],["Jessica2004","Weak. Names and birth years are easy to guess.",0],["maple-orbit-tuna-glacier-71","Strong. Long, random, and still memorable.",1],["qwerty","Weak. Short and one of the most common passwords.",0],["vR8!t2#Lp9Zq","Strong. Long and mixed, ideal for a password manager.",1]];
+mc(pw.map(function(p){return{q:"Is this password weak or strong?  "+p[0],o:["Weak","Strong"],a:p[2],why:p[1]}}),$("#p"),function(d,r,n){status($("#s"),d+" of "+n+" answered, "+r+" correct")});
+}});
+
+steps.push({title:"Section 4 of 4",render:function(m){
+m.innerHTML='<span class="tag">Section 4 · 15 minutes</span><h1>Responding to Threats (Reporting and Support)</h1>'+
+'<p><strong>Topic:</strong> Reporting suspicious activity, lost devices, and possible cybersecurity threats and incidents.</p>'+
+'<div class="msg"><strong>Main message:</strong> Reporting a cybersecurity problem quickly is crucial for damage control. Feel comfortable reporting mistakes or suspicious activity instead of being embarrassed to speak up.</div>'+
+'<h2>Activity: “No Blame”</h2><p>Practice how to respond and lessen the damage. Nobody is in trouble here.</p><div id="n"></div><div class="status" id="s"></div>';
+mc([
+{ctx:'You clicked a link in a message that looked like it was from your school. The page asked you to sign in, and you typed your username and password.',q:'What do you do first?',col:1,o:["Say nothing and hope it was harmless","Change your password right away and report it to your college’s IT department","Delete the message and move on"],a:1,why:"Securing the account and reporting quickly limits the damage. IT would much rather hear early than late."},
+{ctx:'You realize your school-issued laptop is missing from your bag after a study session.',q:'What do you do?',col:1,o:["Wait a few days to see if it turns up","Post on social media asking if anyone has seen it","Report it to IT and campus security right away"],a:2,why:"A lost device can expose accounts and files. Prompt reporting lets IT lock or wipe it remotely."}
+],$("#n"),function(d,r,n){status($("#s"),d+" of "+n+" answered, "+r+" correct")});
+}});
+
+steps.push({title:"Quiz",render:function(m){
+m.innerHTML='<span class="tag">Post-assessment quiz</span><h1>Check what you learned</h1>'+
+'<p>This quiz measures your knowledge of common cybersecurity threats and safe online practices.</p><div id="q"></div><div id="res"></div>';
+mc([
+{q:"1. Which of the following is a warning sign of a phishing email?",col:1,o:["An email from a person you were expecting.","A message asking you to click a link and provide personal information for an emergency.","An email about an unsubmitted assignment.","A message from a professor about the next lecture."],a:1},
+{q:"2. What is the best way to protect your accounts online?",col:1,o:["Use the same password for all accounts.","Use short and simple passwords that are easy to remember.","Use a unique password and enable multi-factor authentication.","Share your passwords with friends so they can tell you in case you forget."],a:2},
+{q:"3. What is social engineering?",col:1,o:["A way of manipulating people into sharing their personal information.","A way to update computer software.","A way of protecting your personal information.","A type of computer hardware."],a:0},
+{q:"4. What should you do if you accidentally click a suspicious link?",col:1,o:["Ignore it and hope for the best.","Forward it to your friends.","Report the sender to your college’s IT department and listen to their advice.","Continue using the website and filling in your information."],a:2},
+{q:"5. Why is it important to be careful about the things you share on social media?",col:1,o:["Everything posted online automatically disappears.","Personal information can be used by scammers.","Sharing personal information makes accounts more secure.","You don’t need to be careful because you aren’t a high-profile person."],a:1}
+],$("#q"),function(d,r,n){
+if(d===n){quizScore=r;var key=["B","C","A","C","B"];
+$("#res").innerHTML='<div class="card"><div class="score">'+r+' / '+n+'</div><p>'+(r>=4?"Great work. You are ready to spot and handle common threats.":"Review the sections above and try again. Every mistake here is a free lesson.")+'</p>'+
+'<h3>Answer key</h3><p>1. B &nbsp; 2. C &nbsp; 3. A &nbsp; 4. C &nbsp; 5. B</p>'+
+'<button class="primary" onclick="location.reload()">Retake module</button></div>';
+$("#res").scrollIntoView({behavior:"smooth",block:"nearest"});}
+});
+}});
+
+function show(i){
+cur=i;var m=$("#main");steps[i].render(m);
+$("#where").textContent=steps[i].title;
+$("#fill").style.width=(i/(steps.length-1)*100)+"%";
+var n=document.createElement("nav");
+n.innerHTML='<button id="bk"'+(i===0?' disabled':'')+'>Back</button>'+(i<steps.length-1?'<button class="primary" id="nx">'+(i===0?"Begin module":"Next")+'</button>':'<span></span>');
+m.appendChild(n);
+$("#bk").onclick=function(){show(cur-1)};
+var nx=$("#nx");if(nx)nx.onclick=function(){show(cur+1)};
+window.scrollTo(0,0);
+}
+show(0);
+</script>
+</body>
+</html>
